@@ -13,6 +13,25 @@ export function getStartingPlayer() { return startingPlayer; }
 
 export let buttons = []; 
 let isProcessingChoice = false;
+let prelimTimeout = null;
+let prelimSessionId = 0;
+
+function clearPrelimTimeout() {
+  if (prelimTimeout !== null) {
+    clearTimeout(prelimTimeout);
+    prelimTimeout = null;
+  }
+}
+
+function schedulePrelimTimeout(callback, delay) {
+  clearPrelimTimeout();
+  const sessionId = prelimSessionId;
+  prelimTimeout = setTimeout(() => {
+    prelimTimeout = null;
+    if (sessionId !== prelimSessionId) return;
+    callback();
+  }, delay);
+}
 
 export const IMAGES = {
             rock: 'images/rock.png',
@@ -25,14 +44,14 @@ export const IMAGES = {
 
 function handleChoice(event) {
 
-      console.log("handleChoice fired | prelimUnlocked =", isPrelimUnlocked());
+      // console.log("handleChoice fired | prelimUnlocked =", isPrelimUnlocked());
 
   if (!isPrelimUnlocked()) {
-    console.log("Guard blocked prelim click.");
+    // console.log("Guard blocked prelim click.");
     return;
   }
 
-  console.log("Guard allowed prelim click.");
+  // console.log("Guard allowed prelim click.");
 
   const choice = (event?.target?.textContent ?? "").trim();
   const infoBoard = getInfoBoard();
@@ -56,28 +75,28 @@ function handleChoice(event) {
 
       if (randomNum === 2) {
         infoBoard.textContent = 'You chose Rock. Computer chose Scissors. You win.';
-         setTimeout(pressNext, 3000);
+         schedulePrelimTimeout(pressNext, 3000);
          setStartingPlayer("player");
       }
       if (randomNum === 3) {
         infoBoard.textContent = 'You chose Rock. Computer chose Lizard. You win.';
-         setTimeout(pressNext, 3000);
+         schedulePrelimTimeout(pressNext, 3000);
          setStartingPlayer("player");
       }
       if (randomNum === 1) {
         infoBoard.textContent = 'You chose Rock. Computer chose Paper. You lose.';
-         setTimeout(pressNext, 3000);
+         schedulePrelimTimeout(pressNext, 3000);
         setStartingPlayer("computer");
       }
       if (randomNum === 4) {
         infoBoard.textContent = 'You chose Rock. Computer chose Spock. You lose.';
-         setTimeout(pressNext, 3000);
+         schedulePrelimTimeout(pressNext, 3000);
         setStartingPlayer("computer");
       }
       if (randomNum === 0) {
         infoBoard.textContent = 'You chose Rock. Computer chose Rock. It is a tie.';
         
-         setTimeout(startAgain, 3000);
+         schedulePrelimTimeout(startAgain, 3000);
       }   
 
   }
@@ -87,27 +106,27 @@ function handleChoice(event) {
 
     if (randomNum === 2) {
         infoBoard.textContent = 'You chose Paper. Computer chose Scissors. You lose.';
-         setTimeout(pressNext, 3000);
+         schedulePrelimTimeout(pressNext, 3000);
         setStartingPlayer("computer");
       }
       if (randomNum === 3) {
         infoBoard.textContent = 'You chose Paper. Computer chose Lizard. You lose.';
-         setTimeout(pressNext, 3000);
+         schedulePrelimTimeout(pressNext, 3000);
         setStartingPlayer("computer");
       }
       if (randomNum === 1) {
         infoBoard.textContent = 'You chose Paper. Computer chose Paper. It is a tie.';
         
-         setTimeout(startAgain, 3000);
+         schedulePrelimTimeout(startAgain, 3000);
       }
       if (randomNum === 4) {
         infoBoard.textContent = 'You chose Paper. Computer chose Spock. You win.';
-         setTimeout(pressNext, 3000);
+         schedulePrelimTimeout(pressNext, 3000);
          setStartingPlayer("player");
       }
       if (randomNum === 0) {
         infoBoard.textContent = 'You chose Paper. Computer chose Rock. You win.';
-         setTimeout(pressNext, 3000);
+         schedulePrelimTimeout(pressNext, 3000);
          setStartingPlayer("player");
       }
   }
@@ -118,26 +137,26 @@ function handleChoice(event) {
       if (randomNum === 2) {
         infoBoard.textContent = 'You chose Scissors. Computer chose Scissors. It is a tie.';
         
-         setTimeout(startAgain, 3000);
+         schedulePrelimTimeout(startAgain, 3000);
       }
       if (randomNum === 3) {
         infoBoard.textContent = 'You chose Scissors. Computer chose Lizard. You win.';
-         setTimeout(pressNext, 3000);
+         schedulePrelimTimeout(pressNext, 3000);
          setStartingPlayer("player");
       }
       if (randomNum === 1) {
         infoBoard.textContent = 'You chose Scissors. Computer chose Paper. You win.';
-         setTimeout(pressNext, 3000);
+         schedulePrelimTimeout(pressNext, 3000);
          setStartingPlayer("player");
       }
       if (randomNum === 4) {
         infoBoard.textContent = 'You chose Scissors. Computer chose Spock. You lose.';
-         setTimeout(pressNext, 3000);
+         schedulePrelimTimeout(pressNext, 3000);
          setStartingPlayer("computer");
       }
       if (randomNum === 0) {
         infoBoard.textContent = 'You chose Scissors. Computer chose Rock. You lose.';
-         setTimeout(pressNext, 3000);
+         schedulePrelimTimeout(pressNext, 3000);
          setStartingPlayer("computer");
       }   
   }
@@ -147,27 +166,27 @@ function handleChoice(event) {
 
       if (randomNum === 2) {
         infoBoard.textContent = 'You chose Lizard. Computer chose Scissors. You lose.';
-         setTimeout(pressNext, 3000);
+         schedulePrelimTimeout(pressNext, 3000);
          setStartingPlayer("computer");
       }
       if (randomNum === 3) {
         infoBoard.textContent = 'You chose Lizard. Computer chose Lizard. It is a tie.';
   
-        setTimeout(startAgain, 3000);
+        schedulePrelimTimeout(startAgain, 3000);
       }
       if (randomNum === 1) {
         infoBoard.textContent = 'You chose Lizard. Computer chose Paper. You win.';
-         setTimeout(pressNext, 3000);
+         schedulePrelimTimeout(pressNext, 3000);
          setStartingPlayer("player");
       }
       if (randomNum === 4) {
         infoBoard.textContent = 'You chose Lizard. Computer chose Spock. You win.';
-         setTimeout(pressNext, 3000);
+         schedulePrelimTimeout(pressNext, 3000);
          setStartingPlayer("player");
       }
       if (randomNum === 0) {
         infoBoard.textContent = 'You chose Lizard. Computer chose Rock. You lose.';
-         setTimeout(pressNext, 3000);
+         schedulePrelimTimeout(pressNext, 3000);
          setStartingPlayer("computer");
       }   
   }
@@ -177,27 +196,27 @@ function handleChoice(event) {
 
       if (randomNum === 2) {
         infoBoard.textContent = 'You chose Spock. Computer chose Scissors. You win.';
-         setTimeout(pressNext, 3000);
+         schedulePrelimTimeout(pressNext, 3000);
          setStartingPlayer("player");
       }
       if (randomNum === 3) {
         infoBoard.textContent = 'You chose Spock. Computer chose Lizard. You lose.';
-         setTimeout(pressNext, 3000);
+         schedulePrelimTimeout(pressNext, 3000);
         setStartingPlayer("computer");
       }
       if (randomNum === 1) {
         infoBoard.textContent = 'You chose Spock. Computer chose Paper. You lose.';
-         setTimeout(pressNext, 3000);
+         schedulePrelimTimeout(pressNext, 3000);
          setStartingPlayer("computer");
       }
       if (randomNum === 4) {
         infoBoard.textContent = 'You chose Spock. Computer chose Spock. It is a tie.';
         
-         setTimeout(startAgain, 3000);
+         schedulePrelimTimeout(startAgain, 3000);
       }
       if (randomNum === 0) {
         infoBoard.textContent = 'You chose Spock. Computer chose Rock. You win.';
-         setTimeout(pressNext, 3000);
+         schedulePrelimTimeout(pressNext, 3000);
          setStartingPlayer("player");
       }   
   }
@@ -384,6 +403,9 @@ function handleChoice(event) {
       
 
 export function resetPrelimForNextRound() {
+  prelimSessionId++;
+  clearPrelimTimeout();
+
   // 1) Starting player zurücksetzen
   setStartingPlayer(null);
 
@@ -393,6 +415,12 @@ export function resetPrelimForNextRound() {
   // 3) shared Array leeren (WICHTIG: nicht neu zuweisen, nur leeren!)
   buttons.length = 0;
   isProcessingChoice = false;
+
+  // Vorschaubilder des vorherigen Initiativduells entfernen
+  const { left, right } = getChoiceImages();
+  if (left) left.removeAttribute("src");
+  if (right) right.removeAttribute("src");
+
   // 4) UI wieder auf Initiativephase
   const running = document.getElementById("gameRunningArea");
   const complete = document.getElementById("gameCompleteArea");
@@ -405,18 +433,20 @@ export function resetPrelimForNextRound() {
 }
 
 export function resetPrelimCompletely() {
+  prelimSessionId++;
+  clearPrelimTimeout();
+
   setStartingPlayer(null);
   document.querySelectorAll(".gameCardButtons").forEach(btn => btn.remove());
   buttons.length = 0;
+  isProcessingChoice = false;
 
   const { left, right } = getChoiceImages();
-  if (left) left.src = "";
-  if (right) right.src = "";
+  if (left) left.removeAttribute("src");
+  if (right) right.removeAttribute("src");
 
   const running = document.getElementById("gameRunningArea");
   const complete = document.getElementById("gameCompleteArea");
   if (running) running.style.display = "none";
   if (complete) complete.style.display = "none";
 }
-      
-      

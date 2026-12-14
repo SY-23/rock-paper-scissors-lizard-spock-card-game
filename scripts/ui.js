@@ -1,4 +1,4 @@
-document.body.innerHTML = 
+document.getElementById("game-root").innerHTML =
 `<div class="gamingTable">
   <div class="informationBoard">
     <p id="info-board" style="grid-area: box-1"></p>
@@ -43,7 +43,6 @@ document.body.innerHTML =
     </div>
     <div class="js-gamingboard-playerhand-slots" id="playerHand">  
     </div>
-  <div>
   </div>
 </div>`;
 
@@ -51,7 +50,7 @@ export let prelimUnlocked = false;
 
 export function setPrelimUnlocked(value, source = "unknown") {
   prelimUnlocked = value;
-  console.log(`setPrelimUnlocked -> ${prelimUnlocked} | source: ${source}`);
+  // console.log(`setPrelimUnlocked -> ${prelimUnlocked} | source: ${source}`);
 }
 
 
@@ -118,7 +117,6 @@ export let scores = [
 
 
 let isGameRunning = false;
-let startButtonTimer = null;
 
 function createAllSlots(targetSelector, count) {
     

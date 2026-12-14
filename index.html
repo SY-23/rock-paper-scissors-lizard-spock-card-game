@@ -3,13 +3,61 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kartenspiel</title>
+  <meta
+    name="description"
+    content="A strategic card game based on Rock-Paper-Scissors-Lizard-Spock. Play eleven-trick rounds against a computer opponent and race to win three rounds."
+  >
+  <title>Rock-Paper-Scissors-Lizard-Spock – The Card Game</title>
+  <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="stylesheet" href="styles/cardgame.css">
-
+  <link rel="stylesheet" href="styles/website.css">
 </head>
-<body>
+<body class="website-body">
+  <div class="website-page">
+    <header class="website-header">
+      <h1 class="website-title">Rock-Paper-Scissors-Lizard-Spock</h1>
+      <p class="website-intro">
+        <strong class="website-subtitle">The Card Game</strong>
+        <span class="website-separator" aria-hidden="true"> · </span>
+        A strategic browser game against the computer.
+      </p>
+    </header>
+
+    <!--
+      The existing game is rendered here by scripts/ui.js.
+      Required, already tested integration:
+      document.getElementById("game-root").innerHTML = ...
+      Do not use document.body.innerHTML for the game template.
+    -->
+    <main id="game-root" class="website-game" aria-label="Card game"></main>
+
+    <noscript>
+      <p class="website-noscript">
+        JavaScript is required to play this game. Please enable JavaScript
+        in your browser and reload the page.
+      </p>
+    </noscript>
+
+    <footer class="website-footer">
+      <!--
+        The information pages open in new tabs so players can read them
+        without losing their current match progress.
+      -->
+      <p class="website-footer-group">
+        <a href="about.html" target="_blank" rel="noopener noreferrer">About the game</a>
+      </p>
+      <p class="website-footer-group" lang="de">
+        <a href="impressum.html" target="_blank" rel="noopener noreferrer">Impressum</a>
+        <span class="website-footer-separator" aria-hidden="true">·</span>
+        <a href="datenschutz.html" target="_blank" rel="noopener noreferrer">Datenschutz</a>
+      </p>
+    </footer>
+  </div>
+
+  <!-- Existing game modules and their loading order remain unchanged. -->
   <script type="module" src="scripts/ui.js"></script>
   <script type="module" src="scripts/prelimgame.js"></script>
-  <script type="module" src="scripts/maingame.js"></script>  
+  <script type="module" src="scripts/maingame.js"></script>
+  <script type="module" src="scripts/gameAI.js"></script>
 </body>
 </html>

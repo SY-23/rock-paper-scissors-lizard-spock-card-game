@@ -1,6 +1,10 @@
-# Rock–Paper–Scissors–Lizard–Spock Card Game
+# Rock–Paper–Scissors–Lizard–Spock – The Card Game
 
-A browser-based card game that transforms the classic hand game into a strategic card game. It serves as a technical work sample to demonstrate my programming foundations and my commitment to pursuing further professional education and training in software development and the IT sector.
+A browser-based strategic card game that translates the extended hand game **Rock–Paper–Scissors–Lizard–Spock** into an eleven-trick card duel against a strategic computer opponent.
+
+This project was developed as a technical work sample for software development (Fachinformatiker für Anwendungsentwicklung / FIAE), focusing on clean modular vanilla JavaScript, consistent game state management, and a custom Minimax game AI without external frameworks or libraries.
+
+> **Live Demo (GitHub Pages):** _Link will be added here once GitHub Pages is enabled (e.g. `https://<username>.github.io/<repository>/`)._
 
 ### Gameplay
 ![Gameplay](screenshot1.png)
@@ -9,111 +13,128 @@ A browser-based card game that transforms the classic hand game into a strategic
 
 ## Project Goal
 
-This project demonstrates fundamental software development concepts, in particular:
+This project demonstrates core software engineering concepts in a self-contained client-side web application:
 
-- modeling complex game rules
-- managing multi-level game states
-- controlled user interactions
-- structured separation of game logic and UI
-
----
-
-## Project Description
-
-This project is a browser-based card game based on the extended hand game **Rock–Paper–Scissors–Lizard–Spock**, played by one player against a computer opponent.
-
-The focus of the project is not on complex graphics or advanced game AI, but on implementing clearly structured game states, user interactions, and game logic in JavaScript.
+- Modeling multi-level game rules (trick → round → match)
+- Building a strategic game AI with Minimax search, memoization, dynamic depth, and controlled difficulty levels
+- Managing asynchronous UI transitions safely with explicit timeout tracking and session guards
+- Separating game logic, AI evaluation, UI rendering, and website layout cleanly across ES modules and stylesheets
+- Providing a clear, user-centered rules guide (`about.html`) alongside the playable desktop application
 
 ---
 
 ## Game Concept
 
-The game combines two mechanics:
+This card game is inspired by the Rock-Paper-Scissors-Lizard-Spock variant created by Sam Kass and Karen Bryla. Its card-based gameplay, trick-taking mechanics and computer opponent were developed independently for this project.
 
-1. An **initiative duel** based on the classic Rock–Paper–Scissors–Lizard–Spock rules determines which player starts.
-2. The SPSLS principle is then transferred into a **sequential card game**.
+Each match is played between a human player and a computer opponent across three hierarchical levels: **trick**, **round**, and **match**.
 
-A round consists of **11 tricks**.
+1. **Initiative Duel:** At the start of each round, the player chooses one of the five symbols against a random computer choice. The winner plays the first card of Trick 1. Ties are repeated.
+2. **Random Card Generation & Preview:** Unlike fixed-deck card games, 22 cards are randomly generated from the five card types at the beginning of every round. Any symbol may appear multiple times or not at all. All 22 cards are displayed face up during an untimed preview phase before being assigned.
+3. **Shuffle & Deal:** Pressing **Next** shuffles all 22 cards together and deals 11 visible cards to the player and 11 hidden cards to the computer.
+4. **Playing Tricks:** Both sides play one card per trick according to standard Rock–Paper–Scissors–Lizard–Spock rules (identical cards tie). The starting player alternates after every trick, regardless of who won the previous trick. All played cards remain visible on the board until the round ends.
+5. **Winning Rounds & the Match:** After 11 tricks, the side with more trick wins takes the round (rounds can also end in a draw). The first side to win **three rounds** wins the match.
 
-Both the player and the computer receive **11 cards each** from a randomly generated pool of **22 cards**.
-
-A round is won if one player wins **at least one trick more** than the opponent.  
-A draw is possible.
-
-A match is won once a player has won **three rounds**.
-
----
-
-## Gameplay
-
-Game flow:
-
-1. The player starts the game using the **Start** button.
-2. Initiative duel based on SPSLS rules. In case of a tie, the duel is repeated until a winner is determined.
-3. The 22 cards for the main round are randomly generated and briefly shown face up so the player can memorize them (**preview phase**).
-4. The cards are shuffled and distributed between the two players.
-5. The player and the computer play their cards sequentially in tricks. The winner of the initiative duel plays the first card.
-6. After 11 tricks, the round is evaluated and the next round begins.
-7. The match ends once a player has won three rounds.
+| Card | Beats | Loses to |
+| :--- | :--- | :--- |
+| **Rock** | Scissors, Lizard | Paper, Spock |
+| **Paper** | Rock, Spock | Scissors, Lizard |
+| **Scissors** | Paper, Lizard | Rock, Spock |
+| **Lizard** | Paper, Spock | Rock, Scissors |
+| **Spock** | Rock, Scissors | Paper, Lizard |
 
 ---
 
-## Features
+## Strategic Game AI
 
-- three-level game structure (trick → round → match)
-- instruction texts designed to guide players through the game
-- immediate evaluation of tricks according to SPSLS rules
-- all played cards remain visible on the board until the round ends
-- alternating starting players for balancing (6 starting turns vs. 5 response turns)
-- scoreboard tracking wins, losses, and ties for both tricks and rounds
-- centralized control of UI messages
-- safeguards against invalid or premature user input
-- stabilized asynchronous transitions between game phases
-- short pauses between rounds to improve readability of result messages
-- user interface consisting of a sidebar with game instructions and scoreboard, and a main play area
-- the player’s hand displays 11 visible cards that can be selected via mouse click
-- the computer’s hand shows 11 hidden cards
-- the current AI uses random card selection, with the possibility of future strategic improvements
-- a **New Game** button allows players to restart the game or cancel a running match
-- initiative buttons are only visible during the initiative phase
+The computer opponent in `scripts/gameAI.js` evaluates moves strategically rather than playing randomly:
+
+- **121-Entry Pairing Matrix:** At the start of each round, all 11 × 11 possible card pairings between both hands are mapped with individual card IDs, card types, and outcomes (win/loss/tie). Per-card opportunity profiles are derived from this matrix, which is updated after every played card.
+- **Information Model:** The AI operates on a complete internal representation of both hands, while the human player sees only their own hand and the cards already played after the preview phase.
+- **Recursive Minimax Search:** Simulates future trick sequences for both leading and responding positions, using a heuristic state evaluation when search depth is reached and exact outcome evaluation in the endgame.
+- **Dynamic Search Depth:**
+  - 10–11 tricks remaining: depth of 2 complete tricks
+  - 7–9 tricks remaining: depth of 3 complete tricks
+  - 1–6 tricks remaining: full endgame calculation
+- **Performance Optimizations:** Memoization caches previously evaluated game states, and strategically identical card types in a hand are grouped so duplicate branches are only explored once.
+- **Weighted Per-Round Difficulty:** At the start of each round, the AI's playing strength is randomly selected using weighted probabilities (**Easy 20%**, **Normal 40%**, **Hard 30%**, **Expert 10%**). Controlled suboptimal choices are applied only after Minimax evaluation.
+- **Tactical Safeguard Filter:** When responding to a card already played by the human player, the AI excludes difficulty-based alternatives that would produce a worse immediate trick outcome than the Minimax-recommended move.
+
+---
+
+## Technical Architecture & Features
+
+- **Zero Dependencies:** Implemented exclusively with Vanilla JavaScript (ES Modules), HTML5, and CSS3 — runs completely client-side and is ready for GitHub Pages.
+- **Modular Structure:** Clear separation of concerns across `ui.js`, `prelimgame.js`, `maingame.js`, and `gameAI.js`, plus separate stylesheets for the game board (`cardgame.css`) and website shell (`website.css`).
+- **Hardened Asynchronous State Control:** All delayed transitions (initiative duel reveals, temporary info messages, trick evaluations, round transitions, and state checks) are tracked via explicit timeout IDs (`clearTimeout()`) and protected with generation/session counters (`prelimSessionId`, `gameSessionId`). Confirming **New Game** mid-transition cleanly aborts pending callbacks and restores a consistent initial state.
+- **Input Safeguards:** Prevents premature or duplicate user actions during timed pauses and game phase transitions, including protection against repeated premature clicks on **Next**.
+- **Desktop-Focused Layout & Illustrated Guide:** The card table is mounted inside a dedicated `#game-root` container within a classic felt-and-ivory desktop website shell. An illustrated English game guide (`about.html`) opens in a separate tab so players can check rules and inspect the high-resolution card artwork without losing match progress.
+
+- **Legal Information Pages:** A German legal notice (`impressum.html`) and privacy policy (`datenschutz.html`) are linked from the game and guide. Links from the game open in separate tabs to preserve match progress.
+
+### User Interface & Controls
+
+- **Centralized Instruction Board:** Displays context-sensitive game instructions that guide the player through every phase of a match.
+- **Detailed Scoreboard:** Tracks wins, losses, and ties separately for both tricks and rounds.
+- **Controlled Match Restart:** A **New Game** button with a confirmation dialog allows players to cancel a running match and restart cleanly at any time.
+- **Phase-Specific Initiative Controls:** The five initiative duel buttons are automatically shown only during the initiative phase and hidden once cards are in play.
 
 ---
 
 ## Technologies
 
-- JavaScript
-- HTML
-- CSS
+- Vanilla JavaScript (ES Modules)
+- HTML5
+- CSS3
+- Git & GitHub (prepared for GitHub Pages)
 
 ---
 
-## Installation / Running the Game
+## Installation / Running Locally
 
-1. Clone the repository or download it as ZIP
-2. Open the project folder in a code editor such as VS Code
-3. Start a local web server (for example with the Live Server extension)
-4. Open the provided local URL in your browser
-
-The game runs entirely in the browser.
+1. Clone the repository or download it as a ZIP archive.
+2. Open the project folder in a code editor such as VS Code.
+3. Start a local web server (for example with the VS Code **Live Server** extension, or `python3 -m http.server`) — ES modules require serving over HTTP rather than opening `index.html` via `file://`.
+4. Open the local URL in a desktop browser.
 
 ---
 
 ## Project Structure
-/project-folder
 
-index.html
-cardgame.css
-images
-maingame.js
-prelimgame.js
-ui.js
-
-The project uses **no external frameworks or libraries**.
-
-
-- **maingame.js** → main card game logic  
-- **prelimgame.js** → initiative duel (SPSLS)  
-- **ui.js** → UI handling and DOM manipulation  
+```text
+rock-paper-scissors-lizard-spock-card-game/
+├── images/
+│   ├── about/
+│   │   ├── card-back.png      # High-resolution card artwork for about.html
+│   │   ├── lizard.png
+│   │   ├── paper.png
+│   │   ├── rock.png
+│   │   ├── scissors.png
+│   │   └── spock.png
+│   ├── favicon.png            # Website favicon (32 × 32 px)
+│   ├── card-back.png          # 80 × 100 px card assets used on the game board
+│   ├── lizard.png
+│   ├── paper.png
+│   ├── rock.png
+│   ├── scissors.png
+│   └── spock.png
+├── scripts/
+│   ├── gameAI.js              # Pairing matrix, Minimax search, difficulty & tactical filter
+│   ├── maingame.js            # Dealing, trick/round/match flow, scorekeeping, full reset
+│   ├── prelimgame.js          # Initiative duel, 22-card generation, preview phase
+│   └── ui.js                  # Game UI template (#game-root), DOM rendering & controls
+├── styles/
+│   ├── cardgame.css           # Fixed desktop card table layout & color variables
+│   └── website.css            # Website shell (index.html) & information pages (about.html)
+├── about.html                 # Illustrated English game guide
+├── index.html                 # Main playable game page
+├── impressum.html             # German legal notice
+├── datenschutz.html           # German privacy policy
+├── README.md
+├── screenshot1.png
+├── screenshot2.png
+└── screenshot3.png
+```
 
 ---
 
@@ -121,16 +142,16 @@ The project uses **no external frameworks or libraries**.
 
 ### Initiative Duel
 ![Initiative Duel](screenshot2.png)
+
 ### Gameboard
 ![Gameboard](screenshot3.png)
+
 ---
 
 ## Possible Future Improvements
 
-- improved computer strategy
-- graphical redesign of the cards
-- sound effects
-- additional game statistics
+- Optional sound effects
+- Extended match statistics
 
 ---
 

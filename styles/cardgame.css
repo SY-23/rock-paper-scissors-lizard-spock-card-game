@@ -1,38 +1,66 @@
+/*
+ * Stein–Papier–Schere–Echse–Spock – abgestimmtes Farbdesign
+ * Dunkles Spieltischgruen + warmes Elfenbein + dezente Goldakzente
+ * Die bestehende Grid-Struktur und alle Abmessungen bleiben erhalten.
+ */
+
+#info-board,
+#score-board {
+  padding-left: 12px;
+  box-sizing: border-box;
+}
+
+:root {
+  --felt: #23483A;            /* Spieltisch: dunkles, entsaettigtes Gruen */
+  --felt-deep: #19382E;       /* Spielfeld: dunklere Abstufung */
+  --felt-line: #87A395;       /* Rahmen auf dunklem Grund */
+  --felt-text: #F8F4E9;       /* helle Schrift auf Gruen */
+
+  --panel: #F4EDE0;           /* Informationsbereich: warmes Elfenbein */
+  --panel-inset: #E8DECB;     /* abgesetzter Spielbereich */
+  --ink: #263A31;            /* dunkle Schrift auf hellem Grund */
+  --panel-line: #B2A58C;     /* Rahmen auf hellem Grund */
+
+  --card-surface: #FFFCF5;   /* neutrale Kartenplaetze */
+  --card-line: #B7AE9C;
+  --accent: #E6C680;         /* dezentes Gold fuer Interaktionen */
+}
+
 .gamingTable {
   display: grid;
   max-width: 1200px;
   grid-template-columns: 200px 1000px;
   grid-template-rows: 625px;
-  background-color: brown;
+  background-color: var(--felt);
+  color: var(--felt-text);
   padding: 20px;
-
 }
 
 .gamingboard {
   display: grid;
   grid-template-rows: 1fr 1fr 1fr 1fr;
   grid-template-columns: minmax(auto);
-
+  background-color: var(--felt-deep);
+  color: var(--felt-text);
 }
 
-#playerHand{
+#playerHand {
   /*display: grid;
   grid-template-columns: repeat(11, 1fr);
   grid-template-rows: 1fr;
-  align-items: center; 
+  align-items: center;
   justify-items: center; */
-  border: 3px solid;
+  border: 3px solid var(--felt-line);
 }
 
-#computerHand{
+#computerHand {
   /*display: grid;
   grid-template-columns: repeat(11, 1fr);
   grid-template-rows: 1fr;
-  align-items: center; 
+  align-items: center;
   justify-items: center; */
-  border: 3px solid;
+  border: 3px solid var(--felt-line);
 }
-
 
 .js-gamingboard-computer-slots,
 .js-gamingboard-player-slots,
@@ -41,8 +69,8 @@
   display: grid;
   grid-template-columns: repeat(11, 1fr);
   grid-template-rows: 1fr;
-  align-items: center; 
-  justify-items: center; 
+  align-items: center;
+  justify-items: center;
   margin: 5px;
 }
 
@@ -53,98 +81,114 @@
 .js-gamingboard-playerhand-slots div {
   width: 80px;
   height: 100px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--card-line);
   display: inline-block;
   margin: 2px;
-  background-color: white;
+  background-color: var(--card-surface);
 }
 
 .gameCardButtons {
   margin: 0;
   padding: 0;
   border: 0;
+  background-color: transparent;
+  color: inherit;
 }
 
 .gamingArea {
   display: grid;
-grid-template-areas: 
+  grid-template-areas:
     "box-6"
     "box-7";
-  align-items: center; 
+  align-items: center;
   justify-items: center;
-  border: 3px solid;
+  border: 3px solid var(--panel-line);
+  background-color: var(--panel-inset);
+  color: var(--ink);
   padding: 1px;
-grid-template-rows: 108px 139px; 
-  
-  /* Verhindert, dass das Board insgesamt schrumpft oder wächst */
-  height: 250px; 
-  align-content: start; 
+  grid-template-rows: 108px 139px;
+
+  /* Verhindert, dass das Board insgesamt schrumpft oder waechst */
+  height: 250px;
+  align-content: start;
 }
 
 .gamingAreaButtons {
   display: grid;
-  grid-template-areas: 
+  grid-template-areas:
     "box-8 box-9"
     "box-10 box-11"
     "box-12 box-12";
   /*grid-template-columns: 1fr 1fr;
   grid-template-rows: auto auto auto;*/
-  align-items: center; 
-  justify-items: center; 
+  align-items: center;
+  justify-items: center;
   padding: 10px;
-  grid-template-rows: 45px 45px 45px; 
-  
-  /* Verhindert, dass das Board insgesamt schrumpft oder wächst */
-  height: 139px; 
-  align-content: start; 
+  grid-template-rows: 45px 45px 45px;
+
+  /* Verhindert, dass das Board insgesamt schrumpft oder waechst */
+  height: 139px;
+  align-content: start;
 }
 
 .gamingAreaSlots {
   display: grid;
   grid-template-columns: 1fr 1fr;
   padding: 5px;
- 
-  
 }
 
 .gamingAreaButtonSpock {
-  grid-column: 1 / 3;  
-  justify-self: center; 
+  grid-column: 1 / 3;
+  justify-self: center;
 }
 
 .gamingAreaButton {
   width: 80px;
   height: 40px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--panel-line);
   margin: 2px;
-  background-color: white;
+  background-color: var(--card-surface);
+  color: var(--ink);
   cursor: pointer;
 }
 
+.gamingAreaButton:hover:not(:disabled) {
+  background-color: var(--accent);
+  color: var(--ink);
+}
+
+.gamingAreaButton:focus-visible,
+.gameCardButtons:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .dark {
-  background-color: black;
-  color: white;
+  background-color: var(--felt-deep);
+  color: var(--felt-text);
 }
 
 .informationBoard {
   display: grid;
   /* Definition der Bereiche */
-  grid-template-areas: 
+  grid-template-areas:
     "box-1 box-1"
     "box-2 box-3"
     "box-4 box-4"
     "box-5 box-5";
 
-  /* FIX: Hier definieren wir die festen "Parklücken" */
+  /* FIX: Hier definieren wir die festen "Parkluecken" */
   /* Zeile 1 (Text): 100px fest */
   /* Zeile 2 (Buttons): 50px fest */
   /* Zeile 3 (Scores): Flexibler Rest oder fester Wert */
   /* Zeile 4 (GamingArea): Fester Wert */
-  grid-template-rows: 75px 50px 250px 250px; 
-  
-  /* Verhindert, dass das Board insgesamt schrumpft oder wächst */
-  height: 625px; 
-  align-content: start; 
+  grid-template-rows: 75px 50px 250px 250px;
+
+  /* Verhindert, dass das Board insgesamt schrumpft oder waechst */
+  height: 625px;
+  align-content: start;
+  background-color: var(--panel);
+  color: var(--ink);
 }
 
 /* Damit der Text innerhalb der 100px Box nicht springt */
@@ -152,7 +196,6 @@ grid-template-rows: 108px 139px;
   grid-area: box-1;
   margin: 0;
   display: flex;
-  align-items: center; /* Zentriert den Text vertikal in der 100px Lücke */
+  align-items: center; /* Zentriert den Text vertikal in der 100px Luecke */
   overflow: hidden;    /* Verhindert, dass Riesen-Texte die Box sprengen */
 }
-

@@ -4,12 +4,17 @@ import { IMAGES } from './prelimgame.js';
 import { getNextButton } from "./ui.js";
 import { scores } from "./ui.js";
 import { clearUI } from "./ui.js";
-//import { startingPlayer } from './prelimgame.js';
 import { getStartingPlayer } from "./prelimgame.js";
 import { resetPrelimCompletely } from "./prelimgame.js";
 import { registerNewGameReset } from "./ui.js";
 import { setPrelimUnlocked } from "./ui.js";
-  
+import {
+  setPairingMatrix,
+  removePlayedCardFromMatrix,
+  chooseBestComputerMove
+} from './gameAI.js';
+
+
 let matchOver = false;
 let roundTricksPlayer = 0;
 let roundTricksComputer = 0;
@@ -19,6 +24,11 @@ let roundsWonPlayer = 0;     // fürs spätere First-to-3
 let roundsWonComputer = 0;
 let initiativeWinner = null; // "player" | "computer"
 let trickIndex = 0;          // 0..10
+
+let pairingMatrix = [];
+let trickStartMatrix = [];
+
+const DEBUG_PAIRING_MATRIX = false;
 
 function other(p) {
   return p === "player" ? "computer" : "player";
@@ -31,7 +41,25 @@ let slotsGamingboardPlayer = document.querySelectorAll('.js-gamingboard-player-s
 
 const nextButton = getNextButton();
 
-let infoTimeout;
+let infoTimeout = null;
+let trickResultTimeout = null;
+let roundEndTimeout = null;
+let checkStateTimeout = null;
+let gameSessionId = 0;
+
+function clearAllMainGameTimeouts() {
+  clearTimeout(infoTimeout);
+  infoTimeout = null;
+
+  clearTimeout(trickResultTimeout);
+  trickResultTimeout = null;
+
+  clearTimeout(roundEndTimeout);
+  roundEndTimeout = null;
+
+  clearTimeout(checkStateTimeout);
+  checkStateTimeout = null;
+}
 
 const infoBoard = document.getElementById('info-board');
 
@@ -91,6 +119,8 @@ function moveCardsToSlots() {
 }
 
 
+
+
 const GamePhase = Object.freeze({
   WAITING_FOR_DEAL: "WAITING_FOR_DEAL",
   FIRST_MOVE_PLAYER: "FIRST_MOVE_PLAYER",
@@ -134,17 +164,31 @@ function handleNextButton() {
   const cards = document.querySelectorAll('.gameCardButtons');
 
   if (cards.length !== 22) {
+    const warning = 'Choose a prelim card first.';
+    // Mehrfaches Next darf den ursprünglichen Hinweis nicht überschreiben.
+    if (infoTimeout !== null && infoBoard.textContent === warning) return;
+
     clearTimeout(infoTimeout);
 
     const previousText = infoBoard.textContent;
-    infoBoard.textContent = 'Choose a prelim card first.';
+    const sessionId = gameSessionId;
+    infoBoard.textContent = warning;
 
     infoTimeout = setTimeout(() => {
-      infoBoard.textContent = previousText;
+      infoTimeout = null;
+      if (sessionId !== gameSessionId) return;
+      // Nur den eigenen Hinweis ersetzen, niemals eine neuere Spielanweisung.
+      if (infoBoard.textContent === warning) {
+        infoBoard.textContent = previousText;
+      }
     }, 3000);
 
     return;
   }
+
+  // Die Karten sind bereit: Ein alter Next-Hinweis ist nicht mehr relevant.
+  clearTimeout(infoTimeout);
+  infoTimeout = null;
 
   // Erst hier ist der Übergang ins Hauptspiel wirklich legitim
   setPrelimUnlocked(false, "main game started");
@@ -152,6 +196,32 @@ function handleNextButton() {
   takeCardsFromBoard();
   shuffleCards(buttons);
   moveCardsToSlots();
+
+
+const computerCards = getHandSnapshot("#computerHand");
+const playerCards = getHandSnapshot("#playerHand");
+
+if (computerCards.length === 11 && playerCards.length === 11) {
+
+    pairingMatrix = createPairingMatrix(computerCards, playerCards);
+
+    // Matrix vor dem ersten Spielzug initialisieren
+    setPairingMatrix(pairingMatrix);
+
+    if (DEBUG_PAIRING_MATRIX) {
+        console.log(`Game-AI: ${pairingMatrix.length} moegliche Paarungen`);
+        console.table(pairingMatrix);
+    }
+
+} else {
+    pairingMatrix = [];
+    setPairingMatrix([]);
+
+    console.warn("Game-AI: Kartenhaende unvollstaendig", {
+        computer: computerCards.length,
+        player: playerCards.length
+    });
+}
 
   readyToBeginnGame = true;
   roundTricksPlayer = 0;
@@ -163,6 +233,7 @@ function handleNextButton() {
 
   initiativeWinner = getStartingPlayer();
   makeFirstMove();
+
 }
 
 
@@ -180,15 +251,18 @@ function makeFirstMove() {
   if (!readyToBeginnGame) return;
 
   if (!initiativeWinner) initiativeWinner = getStartingPlayer();
-  
+
   const startingPlayer =
     (trickIndex % 2 === 0) ? initiativeWinner : other(initiativeWinner);
+
+  // Vollständige Matrix vor Beginn des Stichs sichern.
+  trickStartMatrix = [...pairingMatrix];
 
   if (startingPlayer === "player") {
     gamePhase = GamePhase.FIRST_MOVE_PLAYER;
     disableNextButtonListener();
-    //console.log("TURN -> player", { trickIndex, reason: "next player input allowed" });
-    turn = "player";                 //sauber setzen
+
+    turn = "player";
     setInfo("PLAY_FIRST_CARD");
     return;
   }
@@ -196,26 +270,57 @@ function makeFirstMove() {
   if (startingPlayer === "computer") {
     gamePhase = GamePhase.FIRST_MOVE_COMPUTER;
     disableNextButtonListener();
-    //console.log("TURN -> busy", { trickIndex, reason: "player card accepted" });
 
-    turn = "busy";                   //während Computer legt blocken
+    turn = "busy";
     const playedType = playCardComputer();
     if (!playedType) return;
 
-    const prettyType = playedType.charAt(0).toUpperCase() + playedType.slice(1);
+    const prettyType =
+      playedType.charAt(0).toUpperCase() + playedType.slice(1);
+
     setInfo("COMPUTER_PLAYED_FIRST", { type: prettyType });
 
     gamePhase = GamePhase.IN_ROUND;
-    //console.log("TURN -> player", { trickIndex, reason: "next player input allowed" });
-    turn = "player";                 //jetzt darf Player antworten
+
+    turn = "player";
     return;
   }
-  
 }
 
 
+function getComputerSimulationState() {
 
-  let computerSlotIndex = 0;//wird momentan nicht genutzt
+    const startingPlayer = (trickIndex % 2 === 0)
+        ? initiativeWinner : other(initiativeWinner);
+
+    let pendingCard = null;
+
+    if (startingPlayer === "player") {
+
+        const button =
+            slotsGamingboardPlayer[trickIndex]?.querySelector("button");
+
+        if (!button) {
+            throw new Error("Game-AI: Vorgelegte Spielerkarte fehlt.");
+        }
+
+        pendingCard = {
+            player: "player",
+            id: buttons.indexOf(button),
+            type: button.dataset.type ||
+                  button.querySelector("img")?.dataset.type
+        };
+    }
+
+    return {
+        matrix: trickStartMatrix,
+        computerScore: roundTricksComputer,
+        playerScore: roundTricksPlayer,
+        startingPlayer,
+        pendingCard
+    };
+}
+
 
 function playCardComputer() {
     const computerCards = Array.from(
@@ -228,7 +333,31 @@ function playCardComputer() {
       .find(s => s.children.length === 0);
     if (!slot) return null;
 
-    const chosen = computerCards[Math.floor(Math.random() * computerCards.length)];
+    let chosen;
+
+    try {
+      const aiMove = chooseBestComputerMove(
+        getComputerSimulationState()
+      );
+
+      chosen = computerCards.find(
+        btn => buttons.indexOf(btn) === aiMove?.id
+      );
+
+      if (!chosen) {
+        throw new Error("Game-AI: Keine gültige Computerkarte gefunden.");
+      }
+
+    } catch (error) {
+      console.error("Game-AI: Zufallszug als Notlösung.", error);
+
+      chosen = computerCards[
+        Math.floor(Math.random() * computerCards.length)
+      ];
+    }
+
+
+    const cardId = buttons.indexOf(chosen);
     const img = chosen.querySelector("img");
     const type = chosen.dataset.type || img?.dataset.type;
 
@@ -245,6 +374,13 @@ function playCardComputer() {
       historyComputer.push(type);
       
     }
+
+    /*
+    if (cardId !== -1) {
+      updatePairingMatrixAfterMove({ playedComputerId: cardId });
+    }
+    */
+    if (cardId !== -1) notifyMatrixMove({ playedComputerId: cardId });
           /*console.log("COMPUTER PLAYED CARD", {
           type,
           trickIndex,
@@ -253,8 +389,18 @@ function playCardComputer() {
     return type; 
 }
 
-  let computerMoves = [];//wird momentan nicht genutzt
-    
+function notifyMatrixMove(moveData) {
+    try {
+      pairingMatrix = removePlayedCardFromMatrix(moveData);
+      if (DEBUG_PAIRING_MATRIX) {
+        console.log(`Game-AI Matrix aktualisiert: ${pairingMatrix.length} verbleibende Paarungen`);
+      }
+    } catch (err) {
+      console.warn("Game-AI Matrix-Update fehlgeschlagen:", err);
+    }
+}
+
+
   let turn = "player";
 
   const playerHand = document.querySelector("#playerHand");
@@ -285,7 +431,7 @@ function playCardPlayer(chosen) {
 
     const slot = Array.from(slotsGamingboardPlayer).find(s => s.children.length === 0);
     if (!slot) return;
-
+    const cardId = buttons.indexOf(chosen);
     // 1. Sofort ins Gedächtnis schreiben (bevor sich im DOM etwas verschiebt)
     const img = chosen.querySelector("img");
     const type = chosen.dataset.type || img?.dataset.type;
@@ -308,6 +454,13 @@ function playCardPlayer(chosen) {
     slot.appendChild(chosen);
 
     chosen.disabled = true;
+    /*
+    if (cardId !== -1) {
+      updatePairingMatrixAfterMove({ playedPlayerId: cardId });
+    }
+    */
+    if (cardId !== -1) notifyMatrixMove({ playedPlayerId: cardId });
+
     // So ist sichergestellt, dass beide Karten (Player & Computer) erfasst werden
     getPlayerCardData();
     getComputerCardData();
@@ -317,13 +470,13 @@ function playCardPlayer(chosen) {
 
 }
 
-  const rules = {
-    rock: ["lizard", "scissors"],
-    paper: ["spock", "rock"],
-    scissors: ["lizard", "paper"],
-    lizard: ["spock", "paper"],
-    spock: ["rock", "scissors"]
-  };
+export const rules = {
+  rock: ["lizard", "scissors"],
+  paper: ["spock", "rock"],
+  scissors: ["lizard", "paper"],
+  lizard: ["spock", "paper"],
+  spock: ["rock", "scissors"]
+};
 
 function compareCardTypes(player, computer) {
 
@@ -343,6 +496,34 @@ function compareCardTypes(player, computer) {
   return "computer";
 }
 
+function getHandSnapshot(handSelector) {
+  return Array.from(
+    document.querySelectorAll(`${handSelector} .gameCardButtons`),
+    button => ({
+      id: buttons.indexOf(button),
+      type: button.dataset.type || button.querySelector("img")?.dataset.type
+    })
+  );
+}
+
+export function createPairingMatrix(computerCards, playerCards) {
+  const matrix = [];
+
+  for (const computerCard of computerCards) {
+    for (const playerCard of playerCards) {
+      matrix.push({
+        computerId: computerCard.id,
+        computerType: computerCard.type,
+        playerId: playerCard.id,
+        playerType: playerCard.type,
+        result: compareCardTypes(playerCard.type, computerCard.type)
+      });
+    }
+  }
+
+  return matrix;
+}
+
 
   function compareMovesAndAnnounceWinner() {
 
@@ -358,44 +539,34 @@ function compareCardTypes(player, computer) {
           const computerLast = cardTypeComputer.at(-1);
           const result = compareCardTypes(playerLast, computerLast);
 
+        const sessionId = gameSessionId;
+        clearTimeout(trickResultTimeout);
+
         // Hier direkt die Info an das Board senden:
         if (result === "draw") {
           setInfo("NOBODY_WIN"); // "It's a tie!"
-          setTimeout(() => {
-            /*console.log("compare result", {
-                playerLast,
-                computerLast,
-                result,
-                trickIndex
-              });*/
-          prepareNextRound(1);
-        }, 1500);
-        } 
+          trickResultTimeout = setTimeout(() => {
+            trickResultTimeout = null;
+            if (sessionId !== gameSessionId) return;
+            prepareNextRound(1);
+          }, 1500);
+        }
         if (result === "player") {
           setInfo("PLAYER_WIN"); // "You win!"
-          setTimeout(() => {
-            /*console.log("compare result", {
-            playerLast,
-            computerLast,
-            result,
-            trickIndex
-          });*/
-          prepareNextRound(2);
-          
-        }, 1500);
-        } 
+          trickResultTimeout = setTimeout(() => {
+            trickResultTimeout = null;
+            if (sessionId !== gameSessionId) return;
+            prepareNextRound(2);
+          }, 1500);
+        }
         if (result === "computer") {
           setInfo("COMPUTER_WIN"); // "You lose!"
-          setTimeout(() => {
-          prepareNextRound(3);
-        /*console.log("compare result", {
-          playerLast,
-          computerLast,
-          result,
-          trickIndex
-        });*/
-      }, 1500);
-      }    
+          trickResultTimeout = setTimeout(() => {
+            trickResultTimeout = null;
+            if (sessionId !== gameSessionId) return;
+            prepareNextRound(3);
+          }, 1500);
+        }
     }
   }
 
@@ -439,7 +610,11 @@ function endRound() {
     return;
   }
 
-  setTimeout(() => {
+  const sessionId = gameSessionId;
+  clearTimeout(roundEndTimeout);
+  roundEndTimeout = setTimeout(() => {
+    roundEndTimeout = null;
+    if (sessionId !== gameSessionId) return;
     clearUI();
     gamePhase = GamePhase.WAITING_FOR_DEAL;
     readyToBeginnGame = false;
@@ -555,7 +730,13 @@ function checkGameState() {
 
   if (player > computer) {
     playCardComputer();
-    setTimeout(checkGameState, 0);
+    const sessionId = gameSessionId;
+    clearTimeout(checkStateTimeout);
+    checkStateTimeout = setTimeout(() => {
+      checkStateTimeout = null;
+      if (sessionId !== gameSessionId) return;
+      checkGameState();
+    }, 0);
   }
   else if (computer > player) {
     // Computer hat vorgelegt, warten bis Player antwortet
@@ -581,22 +762,24 @@ export function resetGlobalGameState() {
   turn = "player";
   matchOver = false;
   
-
+  setPairingMatrix([]);
   historyPlayer = [];
   historyComputer = [];
+  pairingMatrix = [];
+  trickStartMatrix = [];
   cardTypePlayer = [];
   cardTypeComputer = [];
 
-  clearTimeout(infoTimeout);
+  gameSessionId++;
+  clearAllMainGameTimeouts();
 }
 
 
 export function fullResetGame() {
-setPrelimUnlocked(false, "full reset");
-
+  setPrelimUnlocked(false, "full reset");
 
   resetGlobalGameState();
-  resetPrelimForNextRound();
+  resetPrelimCompletely();
   clearBoardStateOnly();
   resetScoreboardDisplay();
   infoBoard.textContent = 'Press "Start" to begin the game.';
@@ -632,4 +815,3 @@ function enableNextButtonListener() {
     //nextButton.style.opacity = "1";
   }
 }
-

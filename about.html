@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta
+    name="description"
+    content="Illustrated game guide for Rock-Paper-Scissors-Lizard-Spock – The Card Game. Learn the five cards, card generation, shuffle and deal, tricks, and how to win."
+  >
+  <title>About the Game – Rock-Paper-Scissors-Lizard-Spock</title>
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="stylesheet" href="styles/cardgame.css">
+  <link rel="stylesheet" href="styles/website.css">
+</head>
+<body class="website-body">
+  <div class="info-page">
+    <header class="website-header info-header">
+      <div class="info-header-top">
+        <div>
+          <p class="info-kicker">Rock-Paper-Scissors-Lizard-Spock · The Card Game</p>
+          <h1 class="website-title">About the Game</h1>
+          <p class="website-intro">
+            A card game of chance, memory and strategy against a computer opponent.
+          </p>
+        </div>
+      </div>
+
+      <nav class="info-nav" aria-label="Page sections">
+        <a href="#objective">Objective</a>
+        <span class="website-footer-separator" aria-hidden="true">·</span>
+        <a href="#cards">The Five Cards</a>
+        <span class="website-footer-separator" aria-hidden="true">·</span>
+        <a href="#how-to-play">How to Play</a>
+      </nav>
+    </header>
+
+    <main class="info-main">
+      <section class="info-section info-lead">
+        <p>
+          <strong>Rock-Paper-Scissors-Lizard-Spock – The Card Game</strong> turns the familiar
+          hand game into a structured card duel against a computer opponent. Knowing which card
+          beats another is only the start — every round is played over eleven consecutive tricks.
+        </p>
+      </section>
+
+      <section class="info-section" aria-labelledby="origin-heading">
+        <h2 id="origin-heading" class="info-heading">Origin of the Game</h2>
+        <p class="info-text">
+          This card game is inspired by the Rock-Paper-Scissors-Lizard-Spock variant created by
+          Sam Kass and Karen Bryla. Its card-based gameplay, trick-taking mechanics and computer
+          opponent were developed independently for this project.
+        </p>
+      </section>
+
+      <section id="objective" class="info-section" aria-labelledby="objective-heading">
+        <h2 id="objective-heading" class="info-heading">Objective of the Game</h2>
+
+        <div class="objective-grid">
+          <div class="objective-card">
+            <span class="objective-number">22</span>
+            <span class="objective-label">Cards per round</span>
+          </div>
+          <div class="objective-card">
+            <span class="objective-number">11</span>
+            <span class="objective-label">Tricks per round</span>
+          </div>
+          <div class="objective-card">
+            <span class="objective-number">3</span>
+            <span class="objective-label">Round wins to win the match</span>
+          </div>
+        </div>
+
+        <p class="info-text">
+          Win more tricks than your opponent to win a round. Be the first to win three rounds to
+          win the match. Individual tricks and entire rounds can end in a draw.
+        </p>
+      </section>
+
+      <section id="cards" class="info-section" aria-labelledby="cards-heading">
+        <h2 id="cards-heading" class="info-heading">The Five Cards</h2>
+        <p class="info-text">
+          Each card defeats two others and loses against two others. Two identical cards result in
+          a draw.
+        </p>
+
+        <div class="card-gallery">
+          <figure class="card-figure">
+            <img
+              class="card-artwork"
+              src="images/about/rock.png"
+              alt="Rock card illustration showing stacked stones in an ornamental frame"
+              width="809"
+              height="1228"
+            >
+            <figcaption class="card-caption">
+              <strong class="card-name">Rock</strong>
+              <span class="card-beats-label">Beats</span>
+              <span class="card-beats-list">Scissors · Lizard</span>
+            </figcaption>
+          </figure>
+
+          <figure class="card-figure">
+            <img
+              class="card-artwork"
+              src="images/about/paper.png"
+              alt="Paper card illustration showing a tied parchment scroll in an ornamental frame"
+              width="809"
+              height="1228"
+            >
+            <figcaption class="card-caption">
+              <strong class="card-name">Paper</strong>
+              <span class="card-beats-label">Beats</span>
+              <span class="card-beats-list">Rock · Spock</span>
+            </figcaption>
+          </figure>
+
+          <figure class="card-figure">
+            <img
+              class="card-artwork"
+              src="images/about/scissors.png"
+              alt="Scissors card illustration showing open metal scissors in an ornamental frame"
+              width="809"
+              height="1228"
+            >
+            <figcaption class="card-caption">
+              <strong class="card-name">Scissors</strong>
+              <span class="card-beats-label">Beats</span>
+              <span class="card-beats-list">Paper · Lizard</span>
+            </figcaption>
+          </figure>
+
+          <figure class="card-figure">
+            <img
+              class="card-artwork"
+              src="images/about/lizard.png"
+              alt="Lizard card illustration showing a detailed lizard in an ornamental frame"
+              width="809"
+              height="1228"
+            >
+            <figcaption class="card-caption">
+              <strong class="card-name">Lizard</strong>
+              <span class="card-beats-label">Beats</span>
+              <span class="card-beats-list">Paper · Spock</span>
+            </figcaption>
+          </figure>
+
+          <figure class="card-figure">
+            <img
+              class="card-artwork"
+              src="images/about/spock.png"
+              alt="Spock card illustration showing a cross-legged figure giving the Vulcan salute in an ornamental frame"
+              width="809"
+              height="1228"
+            >
+            <figcaption class="card-caption">
+              <strong class="card-name">Spock</strong>
+              <span class="card-beats-label">Beats</span>
+              <span class="card-beats-list">Rock · Scissors</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="how-to-play" class="info-section" aria-labelledby="how-to-play-heading">
+        <h2 id="how-to-play-heading" class="info-heading">How to Play</h2>
+
+        <ol class="step-list">
+          <!-- Step 1 -->
+          <li class="step-card">
+            <div class="step-header">
+              <span class="step-number">Step 1</span>
+              <h3 class="step-title">The Initiative Duel</h3>
+            </div>
+            <div class="step-body step-body-split">
+              <div class="step-copy">
+                <p>
+                  Press <strong>Start</strong> to begin the match. At the beginning of each round,
+                  choose one of the five symbols while the computer makes a random choice. The
+                  winner plays the first card of the round. If the duel ends in a draw, it is
+                  repeated.
+                </p>
+              </div>
+              <div class="step-visual" aria-label="Example of an initiative duel where Rock beats Scissors">
+                <div class="duel-example">
+                  <div class="mini-card-slot">
+                    <img src="images/about/rock.png" alt="Rock" width="809" height="1228">
+                    <span>Player</span>
+                  </div>
+                  <span class="duel-vs">vs</span>
+                  <div class="mini-card-slot">
+                    <img src="images/about/scissors.png" alt="Scissors" width="809" height="1228">
+                    <span>Computer</span>
+                  </div>
+                </div>
+                <p class="visual-caption">Rock beats Scissors · Winner starts Trick 1</p>
+              </div>
+            </div>
+          </li>
+
+          <!-- Step 2 -->
+          <li class="step-card step-card-featured">
+            <div class="step-header">
+              <span class="step-number">Step 2</span>
+              <h3 class="step-title">Card Generation &amp; Preview</h3>
+            </div>
+            <div class="step-body">
+              <div class="step-copy">
+                <p>
+                  Unlike most card games, this game does not use a fixed deck. At the beginning of
+                  each round, 22 cards are randomly generated from the five possible card types.
+                  There is no predetermined number of cards of any type — a symbol may appear many
+                  times or not at all.
+                </p>
+                <p>
+                  All 22 cards are displayed face up before they are dealt.
+                  <strong>The position of a card during the preview does not determine who will
+                  receive it.</strong> Take as much time as you like to look at the cards before
+                  pressing <strong>Next</strong>.
+                </p>
+              </div>
+
+              <div class="step-visual preview-visual" aria-label="Example preview of 22 randomly generated cards on the board">
+                <div class="preview-board-grid">
+                  <img src="images/about/rock.png" alt="Rock" width="809" height="1228">
+                  <img src="images/about/lizard.png" alt="Lizard" width="809" height="1228">
+                  <img src="images/about/rock.png" alt="Rock" width="809" height="1228">
+                  <img src="images/about/spock.png" alt="Spock" width="809" height="1228">
+                  <img src="images/about/scissors.png" alt="Scissors" width="809" height="1228">
+                  <img src="images/about/paper.png" alt="Paper" width="809" height="1228">
+                  <img src="images/about/spock.png" alt="Spock" width="809" height="1228">
+                  <img src="images/about/rock.png" alt="Rock" width="809" height="1228">
+                  <img src="images/about/scissors.png" alt="Scissors" width="809" height="1228">
+                  <img src="images/about/lizard.png" alt="Lizard" width="809" height="1228">
+                  <img src="images/about/spock.png" alt="Spock" width="809" height="1228">
+
+                  <img src="images/about/scissors.png" alt="Scissors" width="809" height="1228">
+                  <img src="images/about/rock.png" alt="Rock" width="809" height="1228">
+                  <img src="images/about/spock.png" alt="Spock" width="809" height="1228">
+                  <img src="images/about/rock.png" alt="Rock" width="809" height="1228">
+                  <img src="images/about/lizard.png" alt="Lizard" width="809" height="1228">
+                  <img src="images/about/scissors.png" alt="Scissors" width="809" height="1228">
+                  <img src="images/about/paper.png" alt="Paper" width="809" height="1228">
+                  <img src="images/about/spock.png" alt="Spock" width="809" height="1228">
+                  <img src="images/about/lizard.png" alt="Lizard" width="809" height="1228">
+                  <img src="images/about/rock.png" alt="Rock" width="809" height="1228">
+                  <img src="images/about/scissors.png" alt="Scissors" width="809" height="1228">
+                </div>
+                <p class="visual-caption">
+                  22 randomly generated cards · No fixed deck · No cards assigned yet
+                </p>
+              </div>
+            </div>
+          </li>
+
+          <!-- Step 3 -->
+          <li class="step-card">
+            <div class="step-header">
+              <span class="step-number">Step 3</span>
+              <h3 class="step-title">Shuffle &amp; Deal</h3>
+            </div>
+            <div class="step-body">
+              <div class="step-copy">
+                <p>
+                  When you press <strong>Next</strong>, all 22 cards are shuffled together and
+                  dealt equally between you and the computer. Your eleven cards remain visible,
+                  while the computer's eleven cards stay face down.
+                </p>
+              </div>
+
+              <div class="flow-diagram" aria-label="Flow from card generation and preview to shuffling and dealing eleven cards to each player">
+                <div class="flow-node">Five possible card types</div>
+                <div class="flow-arrow" aria-hidden="true">↓</div>
+                <div class="flow-node">Random generation of 22 cards</div>
+                <div class="flow-arrow" aria-hidden="true">↓</div>
+                <div class="flow-node">Face-up preview of all 22 cards (none assigned yet)</div>
+                <div class="flow-arrow" aria-hidden="true">↓</div>
+                <div class="flow-node flow-node-accent">Press Next · Shuffle all 22 cards together</div>
+                <div class="flow-arrow" aria-hidden="true">↓</div>
+                <div class="flow-split">
+                  <div class="flow-branch">
+                    <strong class="flow-branch-title">Player's hand</strong>
+                    <span class="flow-branch-meta">11 visible cards</span>
+                    <div class="mini-hand-strip" aria-hidden="true">
+                      <img src="images/about/rock.png" alt="" width="809" height="1228">
+                      <img src="images/about/paper.png" alt="" width="809" height="1228">
+                      <img src="images/about/scissors.png" alt="" width="809" height="1228">
+                      <img src="images/about/lizard.png" alt="" width="809" height="1228">
+                      <img src="images/about/spock.png" alt="" width="809" height="1228">
+                      <span style="align-self: center;">…</span>
+                    </div>
+                  </div>
+                  <div class="flow-branch">
+                    <strong class="flow-branch-title">Computer's hand</strong>
+                    <span class="flow-branch-meta">11 hidden cards</span>
+                    <div class="mini-hand-strip" aria-hidden="true">
+                      <img src="images/about/card-back.png" alt="" width="809" height="1228">
+                      <img src="images/about/card-back.png" alt="" width="809" height="1228">
+                      <img src="images/about/card-back.png" alt="" width="809" height="1228">
+                      <img src="images/about/card-back.png" alt="" width="809" height="1228">
+                      <img src="images/about/card-back.png" alt="" width="809" height="1228">
+                      <span style="align-self: center;">…</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <!-- Step 4 -->
+          <li class="step-card">
+            <div class="step-header">
+              <span class="step-number">Step 4</span>
+              <h3 class="step-title">Playing Tricks</h3>
+            </div>
+            <div class="step-body step-body-split">
+              <div class="step-copy">
+                <p>
+                  Both sides play one card per trick. The five card rules determine the winner, and
+                  identical cards tie.
+                </p>
+                <p>
+                  The starting player alternates after every trick, regardless of who won the
+                  previous trick. All played cards remain visible on the board until the round ends.
+                </p>
+              </div>
+              <div class="step-visual" aria-label="Two consecutive example tricks showing alternating starting players">
+                <div class="trick-examples">
+                  <div class="trick-box">
+                    <span class="trick-label">Trick 1 · Player leads</span>
+                    <div class="duel-example duel-example-compact">
+                      <img src="images/about/scissors.png" alt="Scissors" width="809" height="1228">
+                      <span class="duel-vs">vs</span>
+                      <img src="images/about/rock.png" alt="Rock" width="809" height="1228">
+                    </div>
+                    <span class="trick-result">Rock wins</span>
+                  </div>
+                  <div class="trick-box">
+                    <span class="trick-label">Trick 2 · Computer leads</span>
+                    <div class="duel-example duel-example-compact">
+                      <img src="images/about/lizard.png" alt="Lizard" width="809" height="1228">
+                      <span class="duel-vs">vs</span>
+                      <img src="images/about/paper.png" alt="Paper" width="809" height="1228">
+                    </div>
+                    <span class="trick-result">Lizard wins</span>
+                  </div>
+                </div>
+                <p class="visual-caption">Lead alternates after every trick</p>
+              </div>
+            </div>
+          </li>
+
+          <!-- Step 5 -->
+          <li class="step-card">
+            <div class="step-header">
+              <span class="step-number">Step 5</span>
+              <h3 class="step-title">Winning the Round and Match</h3>
+            </div>
+            <div class="step-body step-body-split">
+              <div class="step-copy">
+                <p>
+                  After eleven tricks, the player with more trick wins takes the round. If both
+                  sides won the same number of tricks, the round ends in a draw.
+                </p>
+                <p>
+                  A new initiative duel starts the next round until one side has won three rounds.
+                </p>
+              </div>
+              <div class="step-visual" aria-label="Example round scoreboard with 6 tricks won, 4 lost, and 1 tied">
+                <div class="mini-scoreboard">
+                  <div class="mini-score-row">
+                    <span>Tricks Won</span>
+                    <strong>6</strong>
+                  </div>
+                  <div class="mini-score-row">
+                    <span>Tricks Lost</span>
+                    <strong>4</strong>
+                  </div>
+                  <div class="mini-score-row">
+                    <span>Tricks Tied</span>
+                    <strong>1</strong>
+                  </div>
+                </div>
+                <p class="visual-caption">Example round result · Player wins the round</p>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="info-section" aria-label="Return to the game">
+        <div class="info-cta">
+          <a class="info-cta-button" href="index.html">Play the Game</a>
+        </div>
+        <p class="website-intro" style="text-align: center;">
+          If you opened this guide during a match, simply return to your original game tab to
+          continue playing.
+        </p>
+      </section>
+    </main>
+
+    <footer class="website-footer">
+      <p class="website-footer-group" lang="de" style="margin-left: auto;">
+        <a href="impressum.html">Impressum</a>
+        <span class="website-footer-separator" aria-hidden="true">·</span>
+        <a href="datenschutz.html">Datenschutz</a>
+      </p>
+    </footer>
+  </div>
+</body>
+</html>
