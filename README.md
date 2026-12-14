@@ -6,8 +6,8 @@ This project was developed as a technical work sample for software development (
 
 > **Live Demo (GitHub Pages):** _Link will be added here once GitHub Pages is enabled (e.g. `https://<username>.github.io/<repository>/`)._
 
-### Gameplay
-![Gameplay](screenshot1.png)
+### Game Interface
+![Game Interface](screenshot1.png)
 
 ---
 
