@@ -1,25 +1,35 @@
 # Rock–Paper–Scissors–Lizard–Spock – The Card Game
 
-A browser-based strategic card game that translates the extended hand game **Rock–Paper–Scissors–Lizard–Spock** into an eleven-trick card duel against a strategic computer opponent.
+A strategic browser card game that transforms the extended Rock–Paper–Scissors–Lizard–Spock hand game into an eleven-trick card duel against a custom Minimax computer opponent.
 
-This project was developed as a technical work sample for software development (Fachinformatiker für Anwendungsentwicklung / FIAE), focusing on clean modular vanilla JavaScript, consistent game state management, and a custom Minimax game AI without external frameworks or libraries.
+## [▶ PLAY THE LIVE GAME](https://sy-23.github.io/rock-paper-scissors-lizard-spock-card-game/)
 
-> **Live Demo (GitHub Pages):** _Link will be added here once GitHub Pages is enabled (e.g. `https://<username>.github.io/<repository>/`)._
+**Available now on GitHub Pages — no installation, account or build process required.**  
+Designed for desktop browsers. [Read the illustrated game guide](https://sy-23.github.io/rock-paper-scissors-lizard-spock-card-game/about.html).
+
+**Vanilla JavaScript (ES modules) · HTML5 · CSS3 · Minimax · GitHub Pages**
 
 ### Game Interface
-![Game Interface](screenshot1.png)
+
+![Game interface before starting a match](screenshot1.png)
+
+## Technical Highlights
+
+- **Strategic game AI:** custom Minimax search, a dynamic pairing matrix, memoization and adaptive search depth.
+- **Controlled difficulty:** weighted per-round difficulty and a tactical safeguard against inferior immediate responses.
+- **Game state management:** multi-level scoring, alternating initiative and session-safe asynchronous transitions.
+- **Modular architecture:** separate responsibilities for the interface, round preparation, main game and AI.
+- **Complete web application:** illustrated rules, desktop interface and public deployment without external runtime dependencies.
 
 ---
 
-## Project Goal
+## Project Goal & Evolution
 
-This project demonstrates core software engineering concepts in a self-contained client-side web application:
+I started this project as a JavaScript learning exercise and technical work sample for application development (Fachinformatiker für Anwendungsentwicklung / FIAE). My initial goal was to translate a complex set of card game rules into a consistent program structure, with distinct states for tricks, rounds and matches.
 
-- Modeling multi-level game rules (trick → round → match)
-- Building a strategic game AI with Minimax search, memoization, dynamic depth, and controlled difficulty levels
-- Managing asynchronous UI transitions safely with explicit timeout tracking and session guards
-- Separating game logic, AI evaluation, UI rendering, and website layout cleanly across ES modules and stylesheets
-- Providing a clear, user-centered rules guide (`about.html`) alongside the playable desktop application
+Once the basic game logic was working, I extended the original rule-based prototype into a strategic game. The computer's random card selection in the main game was replaced with Minimax-based decision-making. I then integrated the game into a standalone website, developed an illustrated game guide and addressed state-management issues before publishing the finished desktop application on GitHub Pages.
+
+The project evolved from an exercise in implementing rules into an exploration of algorithm design, computational trade-offs, software architecture and the process of turning a prototype into a usable application.
 
 ---
 
@@ -47,7 +57,7 @@ Each match is played between a human player and a computer opponent across three
 
 ## Strategic Game AI
 
-The computer opponent in `scripts/gameAI.js` evaluates moves strategically rather than playing randomly:
+The computer opponent in [`scripts/gameAI.js`](scripts/gameAI.js) evaluates moves strategically rather than playing randomly:
 
 - **121-Entry Pairing Matrix:** At the start of each round, all 11 × 11 possible card pairings between both hands are mapped with individual card IDs, card types, and outcomes (win/loss/tie). Per-card opportunity profiles are derived from this matrix, which is updated after every played card.
 - **Information Model:** The AI operates on a complete internal representation of both hands, while the human player sees only their own hand and the cards already played after the preview phase.
@@ -60,17 +70,105 @@ The computer opponent in `scripts/gameAI.js` evaluates moves strategically rathe
 - **Weighted Per-Round Difficulty:** At the start of each round, the AI's playing strength is randomly selected using weighted probabilities (**Easy 20%**, **Normal 40%**, **Hard 30%**, **Expert 10%**). Controlled suboptimal choices are applied only after Minimax evaluation.
 - **Tactical Safeguard Filter:** When responding to a card already played by the human player, the AI excludes difficulty-based alternatives that would produce a worse immediate trick outcome than the Minimax-recommended move.
 
+
+### Adaptive search: balancing computational cost and playing strength
+
+A full search at the beginning of a round would be computationally expensive for a browser game: both players have eleven cards, and each simulated trick introduces further choices. As the hands shrink, the search space becomes smaller, allowing a deeper look ahead and eventually an exact endgame search.
+
+```mermaid
+flowchart TB
+    subgraph EARLY["Early game · 10–11 tricks left"]
+        direction TB
+        E0["Current state"] --> E1((·))
+        E0 --> E2((·))
+        E1 --> E3((·))
+        E1 --> E4((·))
+        E2 --> E5((·))
+        E3 --> EH["Heuristic evaluation · depth 2"]
+        E4 --> EH["Heuristic evaluation · depth 2"]
+        E5 --> EH["Heuristic evaluation · depth 2"]
+    end
+    subgraph MID["Midgame · 7–9 tricks left"]
+        direction TB
+        M0["Current state"] --> M1((·))
+        M0 --> M2((·))
+        M1 --> M3((·))
+        M1 --> M4((·))
+        M2 --> M5((·))
+        M3 --> M6((·))
+        M3 --> M7((·))
+        M4 --> M8((·))
+        M5 --> M9((·))
+        M6 --> MH["Heuristic evaluation · depth 3"]
+        M7 --> MH["Heuristic evaluation · depth 3"]
+        M8 --> MH["Heuristic evaluation · depth 3"]
+        M9 --> MH["Heuristic evaluation · depth 3"]
+    end
+    subgraph ENDGAME["Endgame · 1–6 tricks left"]
+        direction TB
+        F0["Current state"] --> F1((·))
+        F0 --> F2((·))
+        F1 --> F3((·))
+        F1 --> F4((·))
+        F2 --> F5((·))
+        F3 --> F6((·))
+        F3 --> F7((·))
+        F4 --> F8((·))
+        F5 --> F9((·))
+        F6 --> F10((·))
+        F7 --> F12((·))
+        F8 --> F14((·))
+        F9 --> F13((·))
+        F10 --> FT["Exact terminal evaluation"]
+        F12 --> FT["Exact terminal evaluation"]
+        F13 --> FT["Exact terminal evaluation"]
+        F14 --> FT["Exact terminal evaluation"]
+    end
+    classDef heuristic fill:#e9dfc6,stroke:#8b7443,color:#302819;
+    classDef terminal fill:#23483a,stroke:#19382e,color:#ffffff;
+    class EH,MH heuristic;
+    class FT terminal;
+```
+
+*Conceptual search trees. Each step from the current state to a circular node, or between circular nodes, represents a complete simulated trick, including both players' decisions; branches are illustrative rather than exhaustive. Evaluation boxes summarize how leaf states are scored, not additional game states. The endgame panel illustrates four remaining tricks, with a forced final trick on each branch; the actual full-search depth depends on how many tricks remain. A mathematically decided round can be evaluated earlier.*
+
+### Difficulty design: strategic decisions before randomness
+
+Simply introducing random moves to make the AI weaker produced implausible responses in early experiments. I therefore moved the difficulty adjustment after Minimax evaluation. Rather than replacing strategic reasoning with randomness, the AI selects among evaluated candidates and applies a tactical safeguard when responding to a card. This allows variation in playing strength without deliberately choosing a worse immediate outcome than the recommended response.
+
 ---
 
 ## Technical Architecture & Features
 
-- **Zero Dependencies:** Implemented exclusively with Vanilla JavaScript (ES Modules), HTML5, and CSS3 — runs completely client-side and is ready for GitHub Pages.
+- **Zero Dependencies:** Implemented exclusively with Vanilla JavaScript (ES Modules), HTML5, and CSS3 — runs completely client-side and is published on GitHub Pages.
 - **Modular Structure:** Clear separation of concerns across `ui.js`, `prelimgame.js`, `maingame.js`, and `gameAI.js`, plus separate stylesheets for the game board (`cardgame.css`) and website shell (`website.css`).
-- **Hardened Asynchronous State Control:** All delayed transitions (initiative duel reveals, temporary info messages, trick evaluations, round transitions, and state checks) are tracked via explicit timeout IDs (`clearTimeout()`) and protected with generation/session counters (`prelimSessionId`, `gameSessionId`). Confirming **New Game** mid-transition cleanly aborts pending callbacks and restores a consistent initial state.
+- **Asynchronous State Control:** All delayed transitions (initiative duel reveals, temporary info messages, trick evaluations, round transitions, and state checks) are tracked via explicit timeout IDs (`clearTimeout()`) and protected with generation/session counters (`prelimSessionId`, `gameSessionId`). Confirming **New Game** mid-transition cleanly aborts pending callbacks and restores a consistent initial state.
 - **Input Safeguards:** Prevents premature or duplicate user actions during timed pauses and game phase transitions, including protection against repeated premature clicks on **Next**.
 - **Desktop-Focused Layout & Illustrated Guide:** The card table is mounted inside a dedicated `#game-root` container within a classic felt-and-ivory desktop website shell. An illustrated English game guide (`about.html`) opens in a separate tab so players can check rules and inspect the high-resolution card artwork without losing match progress.
-
 - **Legal Information Pages:** A German legal notice (`impressum.html`) and privacy policy (`datenschutz.html`) are linked from the game and guide. Links from the game open in separate tabs to preserve match progress.
+
+The restart safeguards were introduced after reproducing a case in which a delayed callback from an abandoned match affected the next match. Restarting during a transition and completing a full match were subsequently checked manually, including after deployment.
+
+### Module responsibilities
+
+```mermaid
+flowchart LR
+    subgraph APP["Game application"]
+        U["ui.js · interface and controls"]
+        P["prelimgame.js · initiative and round preparation"]
+        M["maingame.js · game flow and state"]
+        U --- P
+        U --- M
+        P -->|Round preparation| M
+    end
+    subgraph AI["Strategic decision-making"]
+        A["gameAI.js · pairing matrix and Minimax"]
+    end
+    M -->|Game state and cards| A
+    A -->|Selected move| M
+```
+
+*Conceptual separation of responsibilities and data flow; not a complete import or function-call graph.*
 
 ### User Interface & Controls
 
@@ -86,11 +184,11 @@ The computer opponent in `scripts/gameAI.js` evaluates moves strategically rathe
 - Vanilla JavaScript (ES Modules)
 - HTML5
 - CSS3
-- Git & GitHub (prepared for GitHub Pages)
+- Git, GitHub & GitHub Pages
 
 ---
 
-## Installation / Running Locally
+## Running Locally
 
 1. Clone the repository or download it as a ZIP archive.
 2. Open the project folder in a code editor such as VS Code.
@@ -157,4 +255,4 @@ rock-paper-scissors-lizard-spock-card-game/
 
 ## Author
 
-Serkan Yanilmaz
+Serkan Yanilmaz · [GitHub profile](https://github.com/SY-23)
